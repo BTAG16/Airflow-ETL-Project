@@ -1,3 +1,0 @@
-# config/config.py
-TWITTER_BEARER_TOKEN = "AAAAAAAAAAAAAAAAAAAAABxL3gEAAAAAQ7VYruvg7ieX6wgUVtzsf2e9reM%3DJFAt5hcbZkVXeJ8PwlZ76ZJ9CeLLl2Dwex9f13iDMTMcxuSZ0K"
-S3_BUCKET = "s3://rume-airflow-bucket"
