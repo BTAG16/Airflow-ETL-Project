@@ -1,11 +1,33 @@
+import os
 import tweepy
 import pandas as pd
 import json
 from datetime import datetime
 import s3fs
-from config.config import TWITTER_BEARER_TOKEN, S3_BUCKET
+from xquik_export import load_xquik_rows
+
+try:
+    from config.config import S3_BUCKET, TWITTER_BEARER_TOKEN
+except ModuleNotFoundError:
+    S3_BUCKET = os.getenv("S3_BUCKET", "")
+    TWITTER_BEARER_TOKEN = os.getenv("TWITTER_BEARER_TOKEN", "")
+
+
+def output_path_for(file_name):
+    configured_path = os.getenv("OUTPUT_PATH")
+    if configured_path:
+        return configured_path
+    if S3_BUCKET:
+        return f"{S3_BUCKET}/{file_name}"
+    return file_name
 
 def run_twitter_etl():
+    xquik_export_path = os.getenv("XQUIK_EXPORT_PATH")
+    if xquik_export_path:
+        df = pd.DataFrame(load_xquik_rows(xquik_export_path, default_user="JeffBezos"))
+        df.to_csv(output_path_for("jeffbezos_twitter_data.csv"), index=False)
+        print("CSV saved successfully")
+        return df
 
     bearer_token = TWITTER_BEARER_TOKEN
 
@@ -35,5 +57,6 @@ def run_twitter_etl():
 
     df = pd.DataFrame(tweet_list)
     # df.to_csv("jeffbezos_twitter_data.csv", index=False)
-    df.to_csv(f"{S3_BUCKET}/jeffbezos_twitter_data.csv", index=False)
+    df.to_csv(output_path_for("jeffbezos_twitter_data.csv"), index=False)
     print("CSV saved successfully")
+    return df

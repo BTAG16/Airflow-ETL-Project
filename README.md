@@ -64,6 +64,10 @@ TWITTER_BEARER_TOKEN = "YOUR_TWITTER_BEARER_TOKEN"
 S3_BUCKET = "s3://rume-airflow-bucket"
 ```
 
+You can also set these values as environment variables. Set `XQUIK_EXPORT_PATH`
+only when you want to replay a local Xquik JSON, JSONL, or CSV export through
+the same ETL output. Leave it unset to keep using the Tweepy extraction path.
+
 ### 4. Running Airflow
 
 Start Airflow standalone:
