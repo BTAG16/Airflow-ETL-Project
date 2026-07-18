@@ -4,9 +4,10 @@ from pathlib import Path
 
 
 TEXT_FIELDS = ("text", "tweet", "full_text", "content", "body")
-TIME_FIELDS = ("created_at", "published_at", "timestamp", "time")
-LIKE_FIELDS = ("like_count", "favorite_count", "favorites", "likes")
-RETWEET_FIELDS = ("retweet_count", "retweets", "reposts")
+TIME_FIELDS = ("created_at", "createdAt", "published_at", "timestamp", "time")
+LIKE_FIELDS = ("like_count", "likeCount", "favorite_count", "favorites", "likes")
+RETWEET_FIELDS = ("retweet_count", "retweetCount", "retweets", "reposts")
+USER_FIELDS = ("user", "username", "authorUsername", "author", "screen_name")
 
 
 def _first_value(record, fields, default=""):
@@ -15,6 +16,20 @@ def _first_value(record, fields, default=""):
         if value is not None and str(value).strip():
             return value
     return default
+
+
+def _username(record, default_user):
+    value = _first_value(record, USER_FIELDS, default_user)
+    if isinstance(value, dict):
+        return str(_first_value(value, ("username", "screen_name"), default_user))
+    return str(value)
+
+
+def _tweet_record(record):
+    tweet = record.get("tweet")
+    if not isinstance(tweet, dict):
+        return record
+    return {**record, **tweet}
 
 
 def _load_json_records(raw_text, file_name):
@@ -59,16 +74,17 @@ def load_xquik_rows(export_path, default_user="xquik"):
     for record in records:
         if not isinstance(record, dict):
             continue
-        text = str(_first_value(record, TEXT_FIELDS)).strip()
+        normalized_record = _tweet_record(record)
+        text = str(_first_value(normalized_record, TEXT_FIELDS)).strip()
         if not text:
             continue
         rows.append(
             {
-                "user": str(record.get("user") or record.get("username") or record.get("author") or default_user),
+                "user": _username(normalized_record, default_user),
                 "text": text,
-                "like_count": int(_first_value(record, LIKE_FIELDS, 0) or 0),
-                "retweet_count": int(_first_value(record, RETWEET_FIELDS, 0) or 0),
-                "created_at": _first_value(record, TIME_FIELDS),
+                "like_count": int(_first_value(normalized_record, LIKE_FIELDS, 0) or 0),
+                "retweet_count": int(_first_value(normalized_record, RETWEET_FIELDS, 0) or 0),
+                "created_at": _first_value(normalized_record, TIME_FIELDS),
             }
         )
     return rows

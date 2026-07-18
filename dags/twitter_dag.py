@@ -1,7 +1,16 @@
-from datetime import timedelta, datetime
+import sys
+from datetime import datetime, timedelta
+from importlib import import_module
+from pathlib import Path
+
 from airflow import DAG
 from airflow.operators.python import PythonOperator
-from twitter_etl import run_twitter_etl
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+run_twitter_etl = import_module("etl.twitter_etl").run_twitter_etl
 
 default_args = {
     'owner': 'airflow',
@@ -29,5 +38,3 @@ run_etl = PythonOperator(
 )
 
 run_etl
-
-
