@@ -64,6 +64,18 @@ TWITTER_BEARER_TOKEN = "YOUR_TWITTER_BEARER_TOKEN"
 S3_BUCKET = "s3://rume-airflow-bucket"
 ```
 
+You can also set these values as environment variables. Use `TWITTER_USERNAME`
+to extract a timeline other than `JeffBezos`. The DAG now resolves the project
+package from its own location, so it imports correctly when Airflow starts from
+a different working directory.
+
+Set `XQUIK_EXPORT_PATH` only when you want to replay a local JSON, JSONL, or CSV
+export from [Xquik](https://docs.xquik.com) through the same ETL output. Leave it
+unset to keep using the Tweepy extraction path. Use `OUTPUT_PATH` to write the
+result to a specific local path instead of S3.
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
+
 ### 4. Running Airflow
 
 Start Airflow standalone:
